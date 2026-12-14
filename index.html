@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PENNYWISE | Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+
+        <header class="header">
+            <h1>PENNYWISE</h1>
+            <p>Personal Finance Dashboard</p>
+        </header>
+
+        <section class="settings-section">
+            <div class="settings-heading">
+                <div>
+                    <h2>Quick Settings</h2>
+                    <p>Personalize PENNYWISE and manage your data.</p>
+                </div>
+                <button type="button" id="settingsToggle" class="secondary-btn" aria-expanded="true">Hide Settings</button>
+            </div>
+            <div id="settingsContent" class="settings-content">
+                <div class="settings-control">
+                    <label for="currencySelect">Currency</label>
+                    <select id="currencySelect">
+                        <option value="INR">INR — Indian Rupee (₹)</option>
+                        <option value="USD">USD — US Dollar ($)</option>
+                        <option value="EUR">EUR — Euro (€)</option>
+                        <option value="GBP">GBP — British Pound (£)</option>
+                        <option value="AED">AED — UAE Dirham</option>
+                    </select>
+                </div>
+                <div class="settings-control">
+                    <label for="themeSelect">Appearance</label>
+                    <select id="themeSelect">
+                        <option value="dark">Dark theme</option>
+                        <option value="light">Light theme</option>
+                    </select>
+                </div>
+                <div class="settings-actions">
+                    <button type="button" id="backupBtn" class="secondary-btn">Export Backup</button>
+                    <button type="button" id="restoreBtn" class="secondary-btn">Restore Backup</button>
+                    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+                </div>
+            </div>
+        </section>
+
+        <main>
+
+            <!-- TWO-COLUMN DASHBOARD LAYOUT -->
+            <div class="overview-grid">
+
+                <!-- Dashboard -->
+                <section class="dashboard">
+                    <div class="dashboard-heading">
+                        <div>
+                            <h2>Dashboard</h2>
+                            <p>Welcome back! Here's your financial overview.</p>
+                        </div>
+                        <span class="currency-tag">INR ₹</span>
+                    </div>
+
+                    <div class="summary-cards">
+                        <div class="summary-card balance-card">
+                            <p>Total Balance</p>
+                            <h3 id="totalBalance">₹0.00</h3>
+                            <span>Your available balance</span>
+                        </div>
+
+                        <div class="summary-card income-card">
+                            <p>Total Income</p>
+                            <h3 id="totalIncome">₹0.00</h3>
+                            <span>Money received</span>
+                        </div>
+
+                        <div class="summary-card expense-card">
+                            <p>Total Expenses</p>
+                            <h3 id="totalExpense">₹0.00</h3>
+                            <span>Money spent</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Monthly Overview -->
+                <section class="monthly-section">
+                    <div class="monthly-heading">
+                        <div>
+                            <h2>Monthly Overview</h2>
+                            <p>Track your financial performance month by month.</p>
+                        </div>
+
+                        <div class="month-actions">
+                            <button type="button" id="pdfReportBtn" class="export-btn">Download Monthly PDF</button>
+                        </div>
+                        <div class="month-selector">
+                            <label for="monthFilter">Select Month</label>
+                            <input type="month" id="monthFilter">
+                        </div>
+                    </div>
+
+                    <div class="monthly-cards">
+                        <div class="monthly-card">
+                            <p>Monthly Income</p>
+                            <h3 id="monthlyIncome">₹0.00</h3>
+                        </div>
+
+                        <div class="monthly-card">
+                            <p>Monthly Expenses</p>
+                            <h3 id="monthlyExpense">₹0.00</h3>
+                        </div>
+
+                        <div class="monthly-card">
+                            <p>Monthly Savings</p>
+                            <h3 id="monthlySavings">₹0.00</h3>
+                        </div>
+
+                        <div class="monthly-card">
+                            <p>Monthly Savings Rate</p>
+                            <h3 id="monthlySavingsRate">0%</h3>
+                        </div>
+                    </div>
+                </section>
+                <!-- Budget Planner -->
+<section class="budget-section">
+
+    <div class="budget-heading">
+        <div>
+            <h2>Monthly Budget Planner</h2>
+            <p>Set a spending limit and track your progress.</p>
+        </div>
+    </div>
+
+    <div class="budget-input-area">
+        <div class="form-group">
+            <label for="monthlyBudgetInput">
+                Set Monthly Budget (₹)
+            </label>
+
+            <input
+                type="number"
+                id="monthlyBudgetInput"
+                placeholder="Enter your budget"
+                min="1"
+                step="0.01"
+            >
+        </div>
+
+        <button type="button" id="saveBudgetBtn" class="add-btn">
+            Save Budget
+        </button>
+    </div>
+
+    <div class="budget-details">
+
+        <div class="budget-card">
+            <p>Monthly Budget</p>
+            <h3 id="budgetLimit">₹0.00</h3>
+        </div>
+
+        <div class="budget-card">
+            <p>Spent This Month</p>
+            <h3 id="budgetSpent">₹0.00</h3>
+        </div>
+
+        <div class="budget-card">
+            <p>Remaining Budget</p>
+            <h3 id="budgetRemaining">₹0.00</h3>
+        </div>
+
+    </div>
+
+    <div class="budget-progress-area">
+        <div class="budget-progress-heading">
+            <span>Budget Usage</span>
+            <span id="budgetPercentage">0%</span>
+        </div>
+
+        <div class="budget-progress-track">
+            <div id="budgetProgress" class="budget-progress-fill"></div>
+        </div>
+
+        <p id="budgetStatus">
+            Set a monthly budget to get started.
+        </p>
+    </div>
+
+</section>
+
+<!-- Financial Goals Tracker -->
+<section class="goals-section">
+
+    <div class="goals-heading">
+        <div>
+            <h2>Financial Goals</h2>
+            <p>Set savings goals and track your progress.</p>
+        </div>
+    </div>
+
+    <div class="goal-input-area">
+
+        <div class="form-group">
+            <label for="goalName">Goal Name</label>
+            <input
+                type="text"
+                id="goalName"
+                placeholder="e.g. New Laptop"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="goalTarget">Target Amount (₹)</label>
+            <input
+                type="number"
+                id="goalTarget"
+                placeholder="e.g. 50000"
+                min="1"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="goalSaved">Already Saved (₹)</label>
+            <input
+                type="number"
+                id="goalSaved"
+                placeholder="e.g. 10000"
+                min="0"
+        >
+        </div>
+
+        <button type="button" id="addGoalBtn" class="add-btn">
+            Add Goal
+        </button>
+
+    </div>
+
+    <div id="goalsList" class="goals-list">
+        <p class="empty-goals">
+            No financial goals yet. Add your first goal!
+        </p>
+    </div>
+
+</section>
+
+
+                <!-- Financial Analytics -->
+                <section class="analytics-section">
+                    <div class="analytics-heading">
+                        <div>
+                            <h2>Financial Analytics</h2>
+                            <p>Understand where your money goes.</p>
+                        </div>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3>Expense Breakdown</h3>
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3>Income vs Expenses</h3>
+                            <canvas id="incomeExpenseChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Expense Trends -->
+                <section class="trend-section">
+                    <div class="trend-heading">
+                        <div>
+                            <h2>Expense Trends</h2>
+                            <p>Track how your expenses change over time.</p>
+                        </div>
+
+                        <span class="trend-tag">Last 6 Months</span>
+                    </div>
+
+                    <div class="trend-chart-card">
+                        <canvas id="expenseTrendChart"></canvas>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Calendar View -->
+            <section class="calendar-section">
+                <div class="calendar-heading">
+                    <div>
+                        <h2>Calendar View</h2>
+                        <p>See your income and expenses by date.</p>
+                    </div>
+                    <div class="calendar-controls">
+                        <button type="button" id="calendarPrev" class="secondary-btn" aria-label="Previous month">←</button>
+                        <strong id="calendarMonthLabel">Month Year</strong>
+                        <button type="button" id="calendarNext" class="secondary-btn" aria-label="Next month">→</button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays">
+                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+                <div class="calendar-legend">
+                    <span><i class="legend-dot income-dot"></i> Income</span>
+                    <span><i class="legend-dot expense-dot"></i> Expense</span>
+                </div>
+                <div id="calendarDayDetails" class="calendar-day-details">
+                    Select a date to view its transactions.
+                </div>
+            </section>
+
+            <!-- Add Transaction -->
+            <section class="transaction-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Add Transaction</h2>
+                        <p>Record your income and expenses.</p>
+                    </div>
+                </div>
+
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description"
+                            placeholder="e.g. Grocery shopping" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">Amount (₹)</label>
+                        <input type="number" id="amount"
+                            placeholder="Enter amount"
+                            min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">Transaction Type</label>
+                        <select id="type" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required>
+                            <option value="Food">Food</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <button type="submit" class="add-btn">
+                        + Add Transaction
+                    </button>
+                </form>
+            </section>
+
+            <!-- Transaction History -->
+            <section class="history-section">
+
+                <div class="history-heading">
+    <div>
+        <h2>Recent Transactions</h2>
+        <p>Your latest income and expenses</p>
+    </div>
+
+    <button type="button" id="exportCSV" class="export-btn">
+        ↓ Export CSV
+    </button>
+</div>
+
+                <div class="filter-container">
+                    <div class="form-group">
+                        <label for="searchInput">Search Transaction</label>
+                        <input type="text" id="searchInput"
+                            placeholder="Search by description...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="categoryFilter">Category</label>
+                        <select id="categoryFilter">
+                            <option value="all">All Categories</option>
+                            <option value="Food">Food</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="typeFilter">Transaction Type</label>
+                        <select id="typeFilter">
+                            <option value="all">All Types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="resetFilters" class="add-btn">
+                        Reset Filters
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="transactionList">
+                            <!-- Transactions will appear here -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
